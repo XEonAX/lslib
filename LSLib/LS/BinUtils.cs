@@ -287,97 +287,108 @@ public static class BinUtils
 
     public static void WriteAttribute(BinaryWriter writer, NodeAttribute attr)
     {
-        switch (attr.Type)
+        try
         {
-            case AttributeType.None:
-                break;
+            switch (attr.Type)
+            {
+                case AttributeType.None:
+                    break;
 
-            case AttributeType.Byte:
-                writer.Write((Byte)attr.Value);
-                break;
+                case AttributeType.Byte:
+                    writer.Write(Convert.ToByte(attr.Value));
+                    break;
 
-            case AttributeType.Short:
-                writer.Write((Int16)attr.Value);
-                break;
+                case AttributeType.Short:
+                    writer.Write(Convert.ToInt16(attr.Value));
+                    break;
 
-            case AttributeType.UShort:
-                writer.Write((UInt16)attr.Value);
-                break;
+                case AttributeType.UShort:
+                    writer.Write(Convert.ToUInt16(attr.Value));
+                    break;
 
-            case AttributeType.Int:
-                writer.Write((Int32)attr.Value);
-                break;
+                case AttributeType.Int:
+                    writer.Write(Convert.ToInt32(attr.Value));
+                    break;
 
-            case AttributeType.UInt:
-                writer.Write((UInt32)attr.Value);
-                break;
+                case AttributeType.UInt:
+                    writer.Write(Convert.ToUInt32(attr.Value));
+                    break;
 
-            case AttributeType.Float:
-                writer.Write((float)attr.Value);
-                break;
+                case AttributeType.Float:
+                    writer.Write(Convert.ToSingle(attr.Value));
+                    break;
 
-            case AttributeType.Double:
-                writer.Write((Double)attr.Value);
-                break;
+                case AttributeType.Double:
+                    writer.Write(Convert.ToDouble(attr.Value));
+                    break;
 
-            case AttributeType.IVec2:
-            case AttributeType.IVec3:
-            case AttributeType.IVec4:
-                foreach (var item in (int[])attr.Value)
-                {
-                    writer.Write(item);
-                }
-                break;
-
-            case AttributeType.Vec2:
-            case AttributeType.Vec3:
-            case AttributeType.Vec4:
-                foreach (var item in (float[])attr.Value)
-                {
-                    writer.Write(item);
-                }
-                break;
-
-            case AttributeType.Mat2:
-            case AttributeType.Mat3:
-            case AttributeType.Mat3x4:
-            case AttributeType.Mat4x3:
-            case AttributeType.Mat4:
-                {
-                    var mat = (Matrix)attr.Value;
-                    for (int col = 0; col < mat.cols; col++)
+                case AttributeType.IVec2:
+                case AttributeType.IVec3:
+                case AttributeType.IVec4:
+                    foreach (var item in (int[])attr.Value)
                     {
-                        for (int row = 0; row < mat.rows; row++)
-                        {
-                            writer.Write((float)mat[row, col]);
-                        }
+                        writer.Write(item);
                     }
                     break;
-                }
 
-            case AttributeType.Bool:
-                writer.Write((Byte)((Boolean)attr.Value ? 1 : 0));
-                break;
+                case AttributeType.Vec2:
+                case AttributeType.Vec3:
+                case AttributeType.Vec4:
+                    foreach (var item in (float[])attr.Value)
+                    {
+                        writer.Write(item);
+                    }
+                    break;
 
-            case AttributeType.ULongLong:
-                writer.Write((UInt64)attr.Value);
-                break;
+                case AttributeType.Mat2:
+                case AttributeType.Mat3:
+                case AttributeType.Mat3x4:
+                case AttributeType.Mat4x3:
+                case AttributeType.Mat4:
+                    {
+                        var mat = (Matrix)attr.Value;
+                        for (int col = 0; col < mat.cols; col++)
+                        {
+                            for (int row = 0; row < mat.rows; row++)
+                            {
+                                writer.Write(Convert.ToSingle(mat[row, col]));
+                            }
+                        }
+                        break;
+                    }
 
-            case AttributeType.Long:
-            case AttributeType.Int64:
-                writer.Write((Int64)attr.Value);
-                break;
+                case AttributeType.Bool:
+                    writer.Write((Byte)(Convert.ToBoolean(attr.Value) ? 1 : 0));
+                    break;
 
-            case AttributeType.Int8:
-                writer.Write((SByte)attr.Value);
-                break;
+                case AttributeType.ULongLong:
+                    writer.Write(Convert.ToUInt64(attr.Value));
+                    break;
 
-            case AttributeType.UUID:
-                writer.Write(((Guid)attr.Value).ToByteArray());
-                break;
+                case AttributeType.Long:
+                case AttributeType.Int64:
+                    writer.Write(Convert.ToInt64(attr.Value));
+                    break;
 
-            default:
-                throw new InvalidFormatException(String.Format("WriteAttribute() not implemented for type {0}", attr.Type));
+                case AttributeType.Int8:
+                    writer.Write(Convert.ToSByte(attr.Value));
+                    break;
+
+                case AttributeType.UUID:
+                    writer.Write(((Guid)attr.Value).ToByteArray());
+                    break;
+
+                default:
+                    throw new InvalidFormatException(String.Format("WriteAttribute() not implemented for type {0}", attr.Type));
+            }
+        }
+        catch (Exception ex)
+        {
+            var valueType = attr.Value?.GetType().FullName ?? "null";
+            var message = $"[WriteAttribute] Failed writing attribute type={attr.Type}, value type={valueType}, value={attr.Value}: {ex.Message}";
+            System.Diagnostics.Debug.WriteLine(message);
+            Console.Error.WriteLine(message);
+            throw new InvalidCastException(message, ex);
         }
     }
 }

@@ -6,12 +6,10 @@
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DefineConstants>TRACE;DEBUG;EXPORT_GPPG</DefineConstants>
-    <PlatformTarget>x64</PlatformTarget>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DefineConstants>EXPORT_GPPG</DefineConstants>
-    <PlatformTarget>x64</PlatformTarget>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Editor Debug|AnyCPU'">
@@ -22,9 +20,8 @@
     <PlatformTarget>x86</PlatformTarget>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\LSLibNative\LSLibNative.vcxproj" />
-  </ItemGroup>
+  <!-- LSLibNative (C++/CLI) removed for macOS compatibility.
+       Replaced by pure C# shims in Native.cs -->
   <ItemGroup>
     <PackageReference Include="BCnEncoder.Net" Version="2.3.0" />
     <PackageReference Include="K4os.Compression.LZ4" Version="1.3.8" />
@@ -38,20 +35,15 @@
     <PackageReference Include="System.IO.Hashing" Version="10.0.3" />
     <PackageReference Include="ZstdSharp.Port" Version="0.8.7" />
   </ItemGroup>
-  <PropertyGroup />
   <PropertyGroup>
-    <PreBuildEvent>"$(SolutionDir)\external\gppg\binaries\GpLex" /out:"$(MSBuildProjectDirectory)\LS\Story\GoalParser\Goal.lex.cs" "$(MSBuildProjectDirectory)\LS\Story\GoalParser\Goal.lex"
-"$(SolutionDir)\external\gppg\binaries\Gppg" /out:"$(MSBuildProjectDirectory)\LS\Story\GoalParser\Goal.yy.cs" "$(MSBuildProjectDirectory)\LS\Story\GoalParser\Goal.yy"
-
-"$(SolutionDir)\external\gppg\binaries\GpLex" /out:"$(MSBuildProjectDirectory)\LS\Story\HeaderParser\StoryHeader.lex.cs" "$(MSBuildProjectDirectory)\LS\Story\HeaderParser\StoryHeader.lex"
-"$(SolutionDir)\external\gppg\binaries\Gppg" /out:"$(MSBuildProjectDirectory)\LS\Story\HeaderParser\StoryHeader.yy.cs" "$(MSBuildProjectDirectory)\LS\Story\HeaderParser\StoryHeader.yy"
-
-</PreBuildEvent>
+    <!-- PreBuildEvent removed for macOS compatibility.
+         Generated parser files (Goal.lex.cs, Goal.yy.cs, etc.) must be
+         generated on a Windows machine and committed to the repo, or
+         generated via cross-platform tools. -->
     <AssemblyTitle>LSLib</AssemblyTitle>
     <Product>LSLib</Product>
     <Copyright>Copyright © Norbyte 2012-2023</Copyright>
     <AssemblyVersion>1.18.5.0</AssemblyVersion>
     <FileVersion>1.18.5.0</FileVersion>
-    <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
 </Project>

@@ -26,6 +26,7 @@ public class Package : IDisposable
 
     internal MemoryMappedFile[] Parts;
     internal MemoryMappedViewAccessor[] Views;
+    internal readonly List<FileStream> FileStreams = [];
 
     public PackageHeaderCommon Metadata;
     public List<PackagedFileInfo> Files = [];
@@ -38,6 +39,7 @@ public class Package : IDisposable
     public void OpenPart(int index, string path)
     {
         var file = File.OpenRead(path);
+        FileStreams.Add(file);
         Parts[index] = MemoryMappedFile.CreateFromFile(file, null, file.Length, MemoryMappedFileAccess.Read, HandleInheritability.None, false);
         Views[index] = Parts[index].CreateViewAccessor(0, file.Length, MemoryMappedFileAccess.Read);
     }
@@ -62,6 +64,7 @@ public class Package : IDisposable
     {
         PackagePath = path;
         var file = File.OpenRead(PackagePath);
+        FileStreams.Add(file);
         MetadataFile = MemoryMappedFile.CreateFromFile(file, null, file.Length, MemoryMappedFileAccess.Read, HandleInheritability.None, false);
         MetadataView = MetadataFile.CreateViewAccessor(0, file.Length, MemoryMappedFileAccess.Read);
     }
@@ -76,10 +79,16 @@ public class Package : IDisposable
             view?.Dispose();
         }
 
-        foreach (var file in Parts ?? [])
+        foreach (var mmf in Parts ?? [])
         {
-            file?.Dispose();
+            mmf?.Dispose();
         }
+
+        foreach (var fs in FileStreams)
+        {
+            fs.Dispose();
+        }
+        FileStreams.Clear();
     }
 
     public static string MakePartFilename(string path, int part)
